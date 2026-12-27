@@ -1,0 +1,181 @@
+{
+  "info": {
+    "name": "ReaClaw: build, listen, assert",
+    "description": "Builds a small session in REAPER, renders it, and fails if the mix clips or is silent. Set base, key and out_dir. Turn off SSL verification for the self-signed localhost certificate (newman: --insecure). Warning: replaces the open project.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "https://127.0.0.1:9091"
+    },
+    {
+      "key": "key",
+      "value": ""
+    },
+    {
+      "key": "out_dir",
+      "value": "/tmp"
+    }
+  ],
+  "item": [
+    {
+      "name": "REAPER is up",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('ReaClaw is running', () => pm.expect(pm.response.json().status).to.eql('ok'));",
+              "pm.test('action catalog is loaded', () => pm.expect(pm.response.json().catalog_size).to.be.above(4000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start from a blank project",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/project/reset",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Unsaved work in the open project: stop here, touch nothing.",
+              "if (pm.response.code !== 200) pm.execution.setNextRequest(null);",
+              "pm.test('project is blank', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create a synth track",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/state/tracks",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"create\": [{\"name\": \"Synth\", \"color\": \"#66C430\", \"volume_db\": -9, \"instrument\": \"ReaSynth\"}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const track = pm.response.json().created[0];",
+              "pm.test('track is named Synth', () => pm.expect(track.name).to.eql('Synth'));",
+              "pm.test('fader is at -9 dB', () => pm.expect(track.volume_db).to.be.closeTo(-9, 0.01));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add a MIDI clip",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/state/items",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"create\": [{\"track\": 0, \"position\": 0, \"length\": 4, \"midi\": true}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('clip is 4 seconds long', () => pm.expect(pm.response.json().created[0].length).to.eql(4));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Write a chord",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/state/items/0/midi",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"notes\": [{\"pitch\": 57, \"start_time\": 0, \"end_time\": 3.5}, {\"pitch\": 60, \"start_time\": 0, \"end_time\": 3.5}, {\"pitch\": 64, \"start_time\": 0, \"end_time\": 3.5}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('three notes landed', () => pm.expect(pm.response.json().notes_inserted).to.eql(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Render it",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/render",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"output\": \"{{out_dir}}/reaclaw-{{$timestamp}}.wav\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const render = pm.response.json();",
+              "pm.collectionVariables.set('mix', render.output_path);",
+              "pm.test('rendered faster than real time', () => pm.expect(render.offline_ratio).to.be.above(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listen to the result",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/analysis/file?path={{mix}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const heard = pm.response.json();",
+              "pm.test('mix is not silent', () => pm.expect(heard.loudness.lufs_i).to.be.above(-50));",
+              "pm.test('mix does not clip', () => pm.expect(heard.clipping.inter_sample).to.be.false);"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

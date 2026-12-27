@@ -1,0 +1,26 @@
+name: Audio check
+on: [push, pull_request]
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    env: { REACLAW_KEY: ci-only-key }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install REAPER and ReaClaw
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+            xvfb libgtk-3-0t64 libasound2t64 libpulse0 libgl1
+          curl -fsSL https://www.reaper.fm/files/7.x/reaper774_linux_x86_64.tar.xz | tar -xJ -C /tmp
+          /tmp/reaper_linux_x86_64/install-reaper.sh --install ~/opt --quiet
+          cfg=~/.config/REAPER; mkdir -p $cfg/UserPlugins $cfg/reaclaw
+          curl -fsSL -o $cfg/UserPlugins/reaper_reaclaw.so \
+            https://github.com/reaclaw/reaclaw/releases/latest/download/reaper_reaclaw-linux-x86_64.so
+          echo "{\"auth\": {\"type\": \"api_key\", \"key\": \"$REACLAW_KEY\"}}" > $cfg/reaclaw/config.json
+          printf '[verchk]\nlastt=%s\n' "$(date +%s)" > $cfg/reaper.ini   # skip the update popup
+      - name: Start REAPER on a virtual display
+        run: |
+          xvfb-run -a ~/opt/REAPER/reaper -nosplash -newinst > /tmp/reaper.log 2>&1 &
+          curl -sk --retry 60 --retry-delay 1 --retry-all-errors https://localhost:9091/health \
+            -H "Authorization: Bearer $REACLAW_KEY"
+      - name: Render and assert
+        run: npx --yes newman run reaclaw.postman_collection.json --insecure --env-var key=$REACLAW_KEY

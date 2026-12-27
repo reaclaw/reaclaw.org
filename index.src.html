@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ReaClaw for REAPER</title>
+<meta name="claude:search" content="Release site for ReaClaw, a free, open source REAPER extension that adds a REST API to the DAW. Visitors watch the trailer, see working showcases, search REAPER's built-in actions, follow the install steps, copy sample code in several languages and download the release. Dark page in the blue and green of the claw logo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="ReaClaw is a free, open source REAPER extension that puts a REST API inside your DAW. Build sessions, run any action, render and measure, from anything that can send a request.">
+<meta name="theme-color" content="#14191b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ReaClaw: a REST API inside REAPER">
+<meta property="og:description" content="Build sessions, run any action, render and measure, from anything that can send a request. Free and open source.">
+<meta property="og:url" content="https://reaclaw.org/">
+<meta property="og:image" content="https://reaclaw.org/media/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="media/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14191b;--deep:#0b0f11;--line:#2b3639;--ink:#f0f5f6;--dim:#a9b7bc;--blue:#2194cd;--sky:#6abeeb;--green:#7dd648;--lime:#66c430;--red:#ff7a6e;--yel:#f6cd61;
+--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.06;letter-spacing:-.025em;margin:0;text-wrap:balance;font-weight:750}
+h1{font-size:clamp(36px,5vw,52px)}h2{font-size:clamp(32px,4.2vw,46px)}h3{font-size:21px;letter-spacing:-.01em;line-height:1.25}
+p{margin:0;max-width:62ch}a{color:var(--sky);text-underline-offset:3px}
+img,video,svg{max-width:100%;display:block}
+code,pre,kbd{font-family:var(--mono);font-size:14px}code{overflow-wrap:anywhere}
+pre{margin:0;overflow-x:auto;line-height:1.6;tab-size:2}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px;border-radius:6px}
+.band{padding-block:clamp(48px,7vw,104px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+.dim{color:var(--dim)}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center}
+.two.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.copy{display:grid;gap:18px;align-content:start}
+.shot{border-radius:12px;overflow:hidden;background:var(--deep);box-shadow:0 24px 60px #0007}
+.shot video,.shot img{width:100%;height:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:10px;border:0;background:var(--lime);color:#0d1a06;font:650 17px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--green)}.btn.alt{background:#263135;color:var(--ink)}.btn.alt:hover{background:#334146}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+/* nav */
+nav{position:sticky;top:0;z-index:9;background:#14191bf2;border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+nav .in{display:flex;align-items:center;gap:26px;height:60px}
+nav a{color:var(--ink);text-decoration:none;font-weight:550;font-size:16px;padding-block:10px}nav a:hover{color:var(--green)}
+nav .home{display:flex;align-items:center;gap:10px;font-weight:750;font-size:19px;margin-right:auto}nav svg{width:36px;height:36px}
+/* the claw: the upper pincer turns about the joint */
+.jaw{transform-box:view-box;transform-origin:58.2% 55.2%}
+.bite .jaw{animation:bite .62s cubic-bezier(.3,0,.2,1)}
+@keyframes bite{0%,100%{transform:none}22%{transform:rotate(-21deg)}50%{transform:rotate(-19deg)}}
+/* hero */
+.hero{padding-top:clamp(32px,5vw,64px)}
+.hero .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px clamp(24px,5vw,80px);align-items:center;margin-bottom:clamp(28px,4vw,48px)}
+.hero .copy p{font-size:clamp(18px,1.6vw,21px)}
+.claw{width:clamp(150px,22vw,290px);background:none;border:0;padding:0;cursor:pointer}
+.stage{position:relative}
+.stage video{aspect-ratio:16/9;object-fit:cover;background:#000}
+.stage .cmd{position:absolute;left:0;right:0;bottom:0;padding:70px clamp(16px,3vw,36px) clamp(16px,2.4vw,28px);background:linear-gradient(#0000,#080b0cf2 62%);display:flex;justify-content:space-between;align-items:end;gap:20px}
+.stage pre{color:var(--ink);font-size:clamp(13px,1.35vw,18px);white-space:pre-wrap;overflow-wrap:anywhere}
+.stage.on .cmd{display:none}
+.play svg{width:18px;height:18px}
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;border-top:1px solid var(--line);padding-top:28px;margin-top:clamp(32px,5vw,56px)}
+.facts b{display:block;font-size:clamp(28px,3.2vw,42px);letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+/* request log */
+.log{background:var(--deep);border-radius:12px;padding:16px 18px;height:300px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font:500 13.5px/1.5 var(--mono)}
+.log div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:5px 0}.log i{font-style:normal;color:var(--dim)}.log s{text-decoration:none;color:var(--green)}
+.deep{background:var(--deep)}.deep .log,.deep .box{background:#151c1f}
+.box{background:var(--deep);border-radius:12px;padding:18px 20px}
+/* callers */
+.callers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(20px,3vw,44px);margin-top:clamp(28px,4vw,48px)}
+.callers p{color:var(--dim);font-size:16px;margin-top:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:clamp(28px,4vw,44px)}
+.pair p{padding:12px 16px;font-size:16px;color:var(--dim)}
+.pair .shot video{aspect-ratio:16/8;object-fit:cover}
+/* action search */
+.find{display:grid;gap:12px}
+.find input{width:100%;min-height:56px;padding:0 18px;border-radius:10px;border:2px solid var(--line);background:var(--deep);color:var(--ink);font:500 18px Inter,system-ui,sans-serif}
+.find input:focus{border-color:var(--sky);outline:0}
+.hits{list-style:none;margin:0;padding:0;min-height:308px}
+.hits button{display:grid;grid-template-columns:64px minmax(0,1fr);width:100%;min-height:44px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:500 15px/1.3 Inter,system-ui,sans-serif;cursor:pointer;padding:4px 6px}
+.hits button:hover,.hits button[aria-pressed=true]{background:#22303a}.hits b{font:500 14px var(--mono);color:var(--yel)}
+/* ears */
+.read{display:grid;grid-template-columns:repeat(3,auto);gap:6px 28px;justify-content:start}
+.read dt{color:var(--dim);font-size:15px}.read dd{margin:0;font-size:clamp(24px,2.7vw,36px);font-weight:700;letter-spacing:-.02em;grid-row:2;font-variant-numeric:tabular-nums}
+.bad{color:var(--red)}.good{color:var(--green)}
+.seg{display:inline-flex;background:#222c30;border-radius:10px;padding:4px}
+.seg button{min-height:44px;padding:0 18px;border:0;border-radius:7px;background:none;color:var(--ink);font:600 16px Inter,system-ui,sans-serif;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:#14191b}
+/* agent */
+.agent{background:var(--lime);color:#0c1706}.agent a{color:#0c1706}.agent .dim{color:#1d3a0b}
+.ais{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0;padding:0;list-style:none}.ais li{display:flex;align-items:center;gap:12px;background:#0c1706;color:#fff;border-radius:12px;padding:12px 20px 12px 14px;font-weight:650;font-size:18px}.ais img{width:36px;height:36px}
+.chat{background:#11171a;color:var(--ink);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px #0005;display:flex;flex-direction:column;height:620px}
+.chat header{display:flex;align-items:center;gap:10px;padding:14px 18px;background:#181f22;border-bottom:1px solid var(--line);font-weight:700}.chat header img,.say img{width:24px;height:24px;flex:none}.chat header span{margin-left:auto;font-weight:500;font-size:15px;color:var(--dim)}
+.chat .flow{flex:1;overflow-y:auto;padding:18px;display:grid;gap:12px;align-content:start;font-size:16px;line-height:1.42;scrollbar-width:thin;scrollbar-color:#33454b #11171a}
+.me{justify-self:end;max-width:86%;background:#264a5c;border-radius:18px;padding:10px 16px}
+.say{display:flex;gap:11px;margin-top:4px}.say img{width:20px;height:20px;margin-top:1px}
+.tool{margin-left:31px;background:var(--deep);border:1px solid var(--line);border-radius:9px;padding:9px 12px;font:500 13px/1.55 var(--mono);overflow-wrap:anywhere}
+.tool div{display:flex;gap:10px;justify-content:space-between}.tool i{font-style:normal;color:var(--dim);white-space:nowrap}.tool i::after{content:" \2713";color:var(--green)}.tool p{color:var(--dim)}.tool p.out{color:var(--ink)}.tool p.bad{color:var(--red)}.tool p.good{color:var(--green)}
+.flow>[hidden]{display:none}.flow.live>:not([hidden]){animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.ab{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;background:#0c1706;color:#fff;border-radius:12px;padding:16px 20px}.ab p{color:#cfe8bf;font-size:16px}
+.agent .btn{background:#0c1706;color:#fff}.ab .btn{background:var(--lime);color:#0c1706}
+/* install */
+.install{background:#12618c}.install a{color:#fff}.install .dim{color:#d3eaf7}
+.do{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:26px}
+.do li{counter-increment:s;display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 14px}.do li::before{content:counter(s);font-size:34px;font-weight:750;line-height:1;color:#9ad8f8}.do p{margin-top:4px}
+.install pre{background:#0a2a3d;border-radius:10px;padding:14px 16px;margin-top:10px}
+.install .btn{background:#fff;color:#0a2a3d}
+details{border-top:1px solid #ffffff38;padding-block:6px}summary{cursor:pointer;font-weight:650;min-height:44px;display:flex;align-items:center}details>*:not(summary){margin-bottom:14px}details ol{padding-left:22px;margin-top:0}
+/* tabs */
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:6px 6px 0;background:#1d2629;border-radius:12px 12px 0 0}
+.tabs button{flex:none;min-height:46px;padding:0 16px;border:0;border-radius:8px 8px 0 0;background:none;color:var(--dim);font:600 15.5px Inter,system-ui,sans-serif;cursor:pointer}.tabs button:hover{color:var(--ink)}.tabs button[aria-selected=true]{background:var(--deep);color:var(--ink)}
+.tabs button:focus-visible{outline-offset:-3px}
+.pane{position:relative;background:var(--deep);border-radius:0 0 12px 12px;padding:20px 22px 24px}
+.pane>p{color:var(--dim);font-size:16px;margin:0 110px 16px 0}
+.copyb{position:absolute;right:14px;top:12px;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:#263135;color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.k{color:var(--sky)}.s{color:var(--green)}.c{color:#8fa0a6}.n{color:var(--yel)}
+/* downloads */
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:14px 12px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--dim);font-weight:550;font-size:15px}
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 40px;margin-top:36px}.links a{display:block;padding:12px 0;font-weight:600;border-bottom:1px solid var(--line);text-decoration:none}.links a:hover{text-decoration:underline}.links span{display:block;color:var(--dim);font-weight:400;font-size:15px}
+footer{background:#6b777a;color:#0c1113;padding:30px max(5vw,16px)}footer .in{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}footer svg{width:44px;height:44px}footer a{color:#0c1113;padding-block:10px}footer p{margin-right:auto;font-size:15.5px}
+@media(max-width:860px){.two,.two.flip{grid-template-columns:minmax(0,1fr)}.two.flip .copy{order:-1}.callers,.links{grid-template-columns:1fr 1fr}.pair{grid-template-columns:1fr}nav .hide{display:none}nav .in{gap:18px}.facts{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.chat{height:470px}.tool{margin-left:0}.callers,.links{grid-template-columns:1fr}.hero .top{grid-template-columns:1fr}.claw{width:132px;order:-1}.stage .cmd{position:static;background:var(--deep);padding:16px;flex-direction:column;align-items:stretch}.read{grid-template-columns:1fr 1fr}.read dd{grid-row:auto}.read div{min-width:0}.pane{padding:16px}.pane>p{margin-right:0;margin-bottom:12px}.copyb{position:static;width:100%;margin-bottom:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}nav .s6{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><div class="in">
+<a class="home" href="#top"><!--CLAW--> ReaClaw</a>
+<a class="hide" href="#showcase">Showcase</a><a href="#install">Install</a><a class="s6" href="#examples">Examples</a><a class="hide" href="#download">Download</a><a href="https://github.com/reaclaw/reaclaw">GitHub</a>
+</div></nav>
+
+<header class="band hero" id="top"><div class="in">
+<div class="top"><div class="copy">
+<h1>A REST API inside REAPER</h1>
+<p>ReaClaw is a free extension that lets anything able to send a request run your DAW. Build tracks, write MIDI, automate plugins, fire any action, render the mix and measure how it came out.</p>
+<div class="row"><a class="btn" href="#install">Install ReaClaw</a><a class="btn alt" href="#examples">See the code</a></div>
+</div>
+<button class="claw" id="claw" aria-label="Snap the claw"><!--CLAW--></button></div>
+<div class="shot stage" id="stage">
+<video id="trailer" muted loop playsinline preload="metadata" poster="media/play.jpg" src="media/play.mp4" data-loop aria-label="REAPER playing a session that was built through ReaClaw"></video>
+<div class="cmd"><pre><span class="s">$</span> curl -k -X POST https://localhost:9091/transport/play \
+     -H "Authorization: Bearer $KEY"</pre>
+<button class="btn play" id="watch"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 1l14 8-14 8z" fill="currentColor"/></svg>Watch the trailer</button></div>
+</div>
+<div class="facts">
+<div><b>4,313</b><span class="dim">built-in REAPER actions, searchable and callable</span></div>
+<div><b>1 file</b><span class="dim">to install. No server, runtime or account</span></div>
+<div><b>127.0.0.1</b><span class="dim">only, over HTTPS with a random key, by default</span></div>
+<div><b>MIT</b><span class="dim">licensed, with the source on GitHub</span></div>
+</div>
+</div></header>
+
+<main id="showcase">
+<section class="band deep"><div class="in two">
+<div class="copy"><h2>Build a session from an empty project</h2>
+<p>Tracks, folders, plugins, sends, audio, MIDI, envelopes and markers each have a plain JSON endpoint. This arrangement went from an empty project to 13 tracks and 166 clips in 11 seconds. The list comes from the real log, in step with the recording, minus small helper calls such as loading synth patches.</p>
+<div class="log" id="log" aria-hidden="true"></div></div>
+<div class="shot"><video data-loop muted loop playsinline preload="none" poster="media/build.jpg" src="media/build.mp4" id="build" aria-label="An empty REAPER project filling with tracks, audio clips, MIDI and automation"></video></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Call it from anything</h2>
+<div class="pair">
+<div class="shot"><video data-loop muted loop playsinline preload="none" poster="media/faders.jpg" src="media/faders.mp4" aria-label="REAPER mixer faders moving in a wave"></video><p>19 lines of Python moving 13 faders</p></div>
+<div class="shot"><video data-loop muted loop playsinline preload="none" poster="media/colour.jpg" src="media/colour.mp4" aria-label="REAPER tracks cycling through colours"></video><p>A Node script repainting the session with <code>fetch</code></p></div>
+</div>
+<div class="callers">
+<div><h3>Shell scripts</h3><p>One line of curl plays, records, renders or saves. Put it on a Stream Deck, a cron job or a foot pedal.</p></div>
+<div><h3>Postman and Newman</h3><p>Explore the API by hand, save the calls, then run the same collection as a test suite.</p></div>
+<div><h3>CI pipelines</h3><p>ReaClaw's own pull requests boot REAPER on a GitHub runner, render audio and check it. <a href="https://github.com/reaclaw/reaclaw/actions/workflows/ci.yml">See the runs</a></p></div>
+<div><h3>Your own apps</h3><p>Python, JavaScript, PowerShell, Go: if it speaks HTTP and JSON, there's no SDK to learn.</p></div>
+<div><h3>Batch jobs</h3><p>Open a project, swap a file, render every region, measure each one, save, and move on to the next.</p></div>
+<div><h3>Other machines</h3><p>Local only until you say otherwise. Change one setting to drive a studio machine from the couch.</p></div>
+</div></div></section>
+
+<section class="band deep"><div class="in two flip">
+<div class="shot"><video data-loop muted loop playsinline preload="none" poster="media/action.jpg" src="media/action.mp4" aria-label="Drum clips being sliced into coloured sixteenth notes by one action"></video></div>
+<div class="copy"><h2>Need an action that doesn't exist? Write it</h2>
+<p>Post a Lua script and ReaClaw registers it as a real REAPER action. It shows up in the action list, takes a keyboard shortcut, sits on a toolbar and stays after a restart.</p>
+<p>The one in this clip turned 17 drum clips into 272 repitched, stuttered and recoloured slices. It took under a tenth of a second and it's a single undo.</p>
+<p><a href="https://github.com/reaclaw/reaclaw/blob/main/docs/SCRIPTING.md">How scripting works</a></p></div>
+</div></section>
+
+<section class="band"><div class="in two">
+<div class="copy"><h2>Every stock action, one endpoint</h2>
+<p>If it's in REAPER's action list, you can call it by number. Search the full built-in list here. Your own scripts and extensions such as SWS join it once installed.</p>
+<pre class="box" id="call"></pre></div>
+<div class="find"><label for="q" class="dim">Search 4,313 actions</label><input id="q" type="search" value="normalize" autocomplete="off" spellcheck="false">
+<ul class="hits" id="hits"></ul><p class="dim" id="count" role="status"></p></div>
+</div></section>
+
+<section class="band deep"><div class="in">
+<div class="two"><div class="copy"><h2>It has ears</h2>
+<p>Render, then ask how it sounds. You get loudness, true peak, clipping and spectrum as numbers, or as a picture. A script can catch a bad mix, fix it and prove the fix.</p>
+<div class="seg" role="group" aria-label="Mix version"><button id="hot" aria-pressed="true">Drums at +9 dB</button><button id="fixed" aria-pressed="false">After the fix</button></div>
+<dl class="read" id="read"></dl></div>
+<div class="shot"><img id="wave" src="media/wave-hot.webp" width="1024" height="420" alt="Waveform returned by the ReaClaw API"></div></div>
+<div class="two flip" style="margin-top:clamp(48px,7vw,96px)">
+<div class="shot"><img src="media/screenshot.webp" width="1600" height="900" loading="lazy" alt="The REAPER arrange view and mixer, as returned by the screenshot endpoint"></div>
+<div class="copy"><h2>It has eyes</h2>
+<p><code>GET /screenshot</code> frames the arrange view, the mixer or a plugin window and returns the pixels. This picture is one of its responses. <span class="dim">(Linux with X11.)</span></p>
+<p>It speaks up, too. Add a delay to a muted track and the reply says so:</p>
+<pre class="box"><span class="k">"hints"</span>: [{ <span class="k">"code"</span>: <span class="s">"muted_track"</span>,
+  <span class="k">"message"</span>: <span class="s">"This FX is on track 10, which is
+    muted — you won't hear it."</span> }]</pre></div></div>
+</div></section>
+
+<section class="band agent" id="agent"><div class="in">
+<h2>Now hand it to your AI</h2>
+<p style="font-size:19px;margin-top:14px">So far, someone still had to know which requests to send. An agent can work that out from one plain sentence. Any agent that can make web requests on your machine will do.</p>
+<ul class="ais"><li><img src="media/ai/claude.svg" alt="">Claude</li><li><img src="media/ai/chatgpt.svg" alt="">ChatGPT</li><li><img src="media/ai/gemini.svg" alt="">Gemini</li><li><img src="media/ai/openclaw.svg" alt="">OpenClaw</li></ul>
+<div class="two" style="margin-top:clamp(28px,4vw,48px);align-items:start">
+<div class="chat"><header><img src="media/ai/claude.svg" alt="">Claude<span id="chatst">Using ReaClaw</span></header><div class="flow" id="chat" tabindex="0" role="region" aria-label="Claude's conversation and its ReaClaw requests"></div></div>
+<div class="copy"><div class="shot"><video data-loop muted playsinline preload="none" poster="media/agent.jpg" src="media/agent.mp4" id="agentv" aria-label="Claude adding claps, percussion, pad, arpeggio and lead to a thin chorus in REAPER"></video></div>
+<div class="ab"><button class="btn" id="abplay">Play the chorus</button><div class="seg" role="group" aria-label="Chorus version"><button id="aba" aria-pressed="true">Before</button><button id="abb" aria-pressed="false">After</button></div><p>Switch while it plays.</p></div>
+<p>One sentence was the whole brief. Claude got it with a few ground rules and this API. It read the parts, found what was missing, wrote new ones to fit the chords, then rendered and measured its own work.</p>
+<p class="dim" style="font-size:15px">A real run of about 80 seconds, sped up, with some steps left out and long requests shortened.</p></div></div>
+<div class="two" style="margin-top:clamp(40px,6vw,72px);align-items:start"><h2>You bring the idea. It works the software.</h2>
+<div class="copy"><p>REAPER can do almost anything, once you know which of thousands of actions, parameters and script calls to use. An agent can hold all that so you can stay with the music. You still decide what sounds good.</p>
+<p>ReaClaw hands every agent its own manual at <code>GET /agent/guide</code>, and there's an <a href="https://github.com/reaclaw/reaclaw/blob/main/docs/MCP.md">MCP server</a> with 18 typed tools. Use whichever model you like, or none. ReaClaw needs no AI service. Its one optional AI feature, searching actions by meaning, uses a model on your own machine and is off by default.</p></div></div>
+</div></section>
+</main>
+
+<section class="band install" id="install"><div class="in two" style="align-items:start">
+<div class="copy"><h2>Install in three steps</h2>
+<ol class="do">
+<li><div><h3>Drag the package onto REAPER</h3><p class="dim">Needs REAPER 7.86 or newer on Windows or Linux. Click Install.</p><p style="margin-top:12px"><a class="btn" href="https://github.com/reaclaw/reaclaw/releases/latest/download/ReaClaw.ReaperPkg">Download ReaClaw.ReaperPkg</a></p></div></li>
+<li><div><h3>Restart REAPER</h3><p class="dim">ReaClaw starts with it and makes its own random key.</p></div></li>
+<li><div><h3>Copy your key and say hello</h3><p class="dim">In REAPER: Extensions, ReaClaw, Copy API key. Then paste it here:</p>
+<pre>curl -sk https://localhost:9091/health \
+  -H "Authorization: Bearer YOUR_KEY"</pre><p class="dim" style="margin-top:8px"><code>-k</code> accepts the certificate ReaClaw made for itself.</p></div></li></ol></div>
+<div class="copy"><div class="shot"><img src="media/install.webp" width="836" height="632" loading="lazy" alt="REAPER's Install Package window showing ReaClaw and an Install button"></div>
+<div>
+<details><summary>Older REAPER, or automatic updates: use ReaPack</summary><ol><li>In REAPER: Extensions, ReaPack, Import repositories.</li><li>Paste this address:</li></ol><pre>https://github.com/reaclaw/reaclaw/releases/latest/download/index.xml</pre><ol start="3"><li>Install ReaClaw from Browse packages, then restart REAPER.</li></ol></details>
+<details><summary>By hand</summary><p>Download the file for your system from <a href="#download">Downloads</a>. In REAPER choose Options, Show REAPER resource path, put the file in <code>UserPlugins</code>, and restart. On Linux, rename it to <code>reaper_reaclaw.so</code>.</p></details>
+<details><summary>macOS</summary><p>There's no ready-made Mac build yet. You can <a href="https://github.com/reaclaw/reaclaw/blob/main/docs/DEPLOYMENT.md">build it from source</a>.</p></details>
+</div></div>
+</div></section>
+
+<section class="band" id="examples"><div class="in">
+<h2>Say it in your language</h2>
+<p class="dim" style="margin:16px 0 28px">The curl, Python, JavaScript, PowerShell and Newman tabs all do the same job: add a synth, write an A minor chord, render it and read back the loudness. Open an empty project first, because they start by blanking the open one. They refuse if it has unsaved work.</p>
+<div class="tabs" role="tablist" aria-label="Language" id="tabs"></div>
+<div id="panes"><!--PANES--></div>
+<p class="dim" style="margin-top:18px">More in the <a href="https://github.com/reaclaw/reaclaw/blob/main/docs/API.md">API reference</a> and <a href="https://github.com/reaclaw/reaclaw/blob/main/docs/EXAMPLES.md">worked examples</a>.</p>
+</div></section>
+
+<section class="band deep" id="download"><div class="in">
+<h2>Download</h2>
+<p class="dim" style="margin:16px 0 20px">These always point at the latest release. <a href="https://github.com/reaclaw/reaclaw/releases">All releases</a></p>
+<table class="stack"><thead><tr><th>File</th><th>For</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/reaclaw/reaclaw/releases/latest/download/ReaClaw.ReaperPkg">ReaClaw.ReaperPkg</a></td><td>Everyone on REAPER 7.86 or newer. One file for Windows and Linux.</td></tr>
+<tr><td><a href="https://github.com/reaclaw/reaclaw/releases/latest/download/reaper_reaclaw-windows-x86_64.dll">reaper_reaclaw-windows-x86_64.dll</a></td><td>Windows, 64-bit, by hand</td></tr>
+<tr><td><a href="https://github.com/reaclaw/reaclaw/releases/latest/download/reaper_reaclaw-linux-x86_64.so">reaper_reaclaw-linux-x86_64.so</a></td><td>Linux, 64-bit PC, by hand</td></tr>
+<tr><td><a href="https://github.com/reaclaw/reaclaw/releases/latest/download/reaper_reaclaw-linux-aarch64.so">reaper_reaclaw-linux-aarch64.so</a></td><td>Linux, ARM such as Raspberry Pi, by hand</td></tr>
+</tbody></table>
+<p class="dim" style="margin-top:20px">Screenshots, live audio and video streams and remote restart need Linux with X11. The event feed isn't available on Windows. The automated tests that run inside REAPER use Linux.</p>
+<div class="links">
+<a href="https://github.com/reaclaw/reaclaw">Source code<span>C++17 on GitHub</span></a>
+<a href="https://github.com/reaclaw/reaclaw/blob/main/docs/API.md">API reference<span>Every endpoint, with examples</span></a>
+<a href="https://github.com/reaclaw/reaclaw/blob/main/docs/AGENT_GUIDE.md">Agent guide<span>The manual ReaClaw serves to agents</span></a>
+<a href="https://github.com/reaclaw/reaclaw/blob/main/CHANGELOG.md">Changelog<span>What's new in each release</span></a>
+<a href="https://github.com/reaclaw/reaclaw/blob/main/SECURITY.md">Security<span>How access works, and reporting a problem</span></a>
+<a href="https://github.com/reaclaw/reaclaw/blob/main/LICENSE">License<span>MIT: use it, change it, ship it</span></a>
+<a href="https://github.com/reaclaw/reaclaw/issues">Issues<span>Report a bug or ask for a feature</span></a>
+<a href="https://github.com/reaclaw/reaclaw/blob/main/CONTRIBUTING.md">Contributing<span>Build it and send a pull request</span></a>
+<a href="https://github.com/reaclaw/reaclaw/tree/main/demos">Demos<span>Example scripts that drive REAPER</span></a>
+</div></div></section>
+
+<footer><div class="in"><!--CLAW--><p>ReaClaw is an independent open source project, not affiliated with Cockos. REAPER is a trademark of Cockos Incorporated. Claude, ChatGPT, Gemini and OpenClaw names and logos belong to their owners, who don't endorse this project.</p><a href="https://github.com/reaclaw/reaclaw">GitHub</a><a href="https://github.com/reaclaw/reaclaw/blob/main/LICENSE">MIT license</a><a href="#top">Back to top</a></div></footer>
+
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+// claw
+const claw=$("#claw"),snap=()=>{if(still)return;claw.classList.remove("bite");void claw.offsetWidth;claw.classList.add("bite")};
+claw.onclick=claw.onpointerenter=snap;setTimeout(snap,700);
+// loops play only while on screen
+const loops=$$("[data-loop]");
+const seen=new IntersectionObserver(E=>E.forEach(({target:v,isIntersecting:i})=>{if(v.dataset.loop==="off")return;if(i&&!still)v.play().catch(()=>{});else v.pause()}),{threshold:.25});
+loops.forEach(v=>{seen.observe(v);if(still)v.controls=true});
+// trailer
+$("#watch").onclick=()=>{const v=$("#trailer");v.dataset.loop="off";seen.unobserve(v);$("#stage").classList.add("on");v.loop=false;v.muted=false;v.controls=true;v.poster="media/poster.jpg";v.src="media/reaclaw-trailer.mp4";v.setAttribute("aria-label","ReaClaw trailer, 1 minute 58 seconds");v.play().catch(()=>{});v.focus()};
+// request log, in step with the recording
+const line=r=>{const d=el("div"),a=el("span");a.append(el("span","k","POST "),r[1]);d.append(a,el("s","",r[3]+" ms"),el("i","",r[2]));return d};
+fetch("media/build.json").then(r=>r.json()).then(L=>{const box=$("#log"),v=$("#build");let was=-1;const draw=()=>{const t=v.currentTime,n=still||(v.paused&&!t)?L.length:L.filter(r=>r[0]<=t).length;if(n!==was){was=n;box.replaceChildren(...L.slice(Math.max(0,n-7),n).map(line))}};draw();setInterval(draw,100)});
+// action search
+const call=(id,name)=>{const p=$("#call");p.replaceChildren(el("span","c","# "+name+"\n"),"curl -sk -X POST https://localhost:9091/execute/action \\\n  -H ",el("span","s",'"Authorization: Bearer $KEY"'),' \\\n  -d ',el("span","s",`'{"id": ${id}}'`))};
+fetch("media/actions.json").then(r=>r.json()).then(A=>{const q=$("#q"),ul=$("#hits");const go=()=>{const w=q.value.toLowerCase().split(/\s+/).filter(Boolean),m=A.filter(a=>w.every(x=>a[1].toLowerCase().includes(x)));
+$("#count").textContent=m.length>7?`${m.length.toLocaleString("en")} matches, first 7 shown`:m.length===1?"1 match":m.length?`${m.length} matches`:"Nothing matches. That's when you write your own.";
+ul.replaceChildren(...m.slice(0,7).map((a,i)=>{const li=el("li"),b=el("button");b.append(el("b","",a[0]),el("span","",a[1]));b.setAttribute("aria-pressed",i===0);b.onclick=()=>{ul.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));call(...a)};li.append(b);return li}));if(m[0])call(...m[0])};q.oninput=go;go()}).catch(()=>{$("#count").textContent="The action list didn't load."});
+// ears
+const mixes={hot:["bad","+1.9 dBTP","Yes","−8.7 LUFS"],fixed:["good","−1.2 dBTP","No","−12.6 LUFS"]};
+const mix=k=>{const m=mixes[k],r=$("#read");$("#hot").setAttribute("aria-pressed",k==="hot");$("#fixed").setAttribute("aria-pressed",k==="fixed");$("#wave").src=`media/wave-${k}.webp`;r.replaceChildren(...["True peak","Clipping","Loudness"].flatMap((n,i)=>[el("dt","",n),el("dd",i<2?m[0]:"",m[i+1])]));if(innerWidth<=600){const c=[...r.children];r.replaceChildren(...[0,2,4].map(i=>{const d=el("div");d.append(c[i],c[i+1]);return d}))}};
+$("#hot").onclick=()=>mix("hot");$("#fixed").onclick=()=>mix("fixed");mix("hot");
+// the agent's conversation, in step with the footage
+{const [ask,steps,done]=["The last chorus, at bar 47, feels small. Make it lift.",[[0.1,"The last chorus is missing a lot: no claps, percussion, pad, arpeggio or lead.",[["GET /state/items/133/midi","","\"note_count\": 64","",0.15],["GET /state/items/141/midi","","\"note_count\": 160","",0.23],["GET /state/items/144/midi","","\"note_count\": 128","",0.14]]],[0.93,"Bringing back the claps and percussion on all eight bars, so the chorus gets its backbeat and movement.",[["POST /state/items","\"create\": [16 clips]","\"created\": [16 items]","",0.15]]],[4.4,"Writing the pad: warm held chords under the F–G–Am–C loop, adding a higher voice in the last four bars so it keeps rising.",[["POST /state/items/167/midi","\"notes\": [36 notes]","\"notes_inserted\": 36, \"ok\": true","",0.16],["POST /state/items/168/midi","\"notes\": [21 notes]","\"notes_inserted\": 21, \"ok\": true","",0.11]]],[7,"Adding the sixteenth-note arpeggio, using the same shape as your earlier one, for shimmer and drive on top.",[["POST /state/items/162/midi","\"notes\": [128 notes]","\"notes_inserted\": 128, \"ok\": true","",0.16]]],[11.7,"Rendering just the last chorus to a new file to check level and clipping.",[["POST /render","\"start\": 92, \"end\": 108, \"format\": \"wav\"","\"render_seconds\": 2.4","",2.54],["GET /analysis/file?path=agent-1.wav","","\"true_peak_db\": 0.53, \"inter_sample\": true","bad",0.3]]],[13.5,"Trimming the chorus kick by 1.5 dB, since the fuller mix now pushes the peaks slightly over.",[["POST /state/items","\"update\": [8 clips], \"volume_db\": -1.5","\"updated\": [8 items]","",0.18],["POST /render","\"start\": 92, \"end\": 108, \"format\": \"wav\"","\"render_seconds\": 2.4","",2.53],["GET /analysis/file?path=agent-2.wav","","\"true_peak_db\": -0.13, \"inter_sample\": false","good",2.44]]]],"Your last chorus (bars 47–54) now has the claps and percussion back, plus a rising pad, the arpeggio and a new lead melody."],flow=$("#chat"),v=$("#agentv"),rows=[];
+const add=(t,e)=>{rows.push([t,e]);flow.append(e)},say=x=>{const e=el("div","say"),i=el("img");i.src="media/ai/claude.svg";i.alt="";e.append(i,el("span","",x));return e};
+add(0,el("div","me",ask));
+for(const [t,x,tools] of steps){add(t,say(x));tools.forEach(([n,q,r,tone,s],i)=>{const e=el("div","tool"),h=el("div");h.append(el("span","",n),el("i","",s.toFixed(2)+" s"));e.append(h);if(q)e.append(el("p","",q));e.append(el("p","out "+tone,"→ "+r));add(t+.35+i*.25,e)})}
+add(1e3,say(done));
+if(still)$("#chatst").textContent="Done";
+else{flow.classList.add("live");let n=-1,hold=0;const show=()=>{const t=hold?1e4:v.currentTime,k=rows.filter(r=>r[0]<=t).length;if(k===n)return;n=k;rows.forEach((r,i)=>r[1].hidden=i>=k);flow.scrollTo({top:flow.scrollHeight,behavior:"smooth"});$("#chatst").textContent=hold?"Done":"Using ReaClaw"};
+setInterval(show,120);show();
+v.addEventListener("ended",()=>{hold=1;setTimeout(()=>{const again=()=>{if(flow.matches(":hover,:focus"))return setTimeout(again,1e3);hold=0;v.currentTime=0;const b=v.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight)v.play().catch(()=>{})};again()},6e3)})}}
+// before and after, kept in sync
+{let A,B,cur=0;const btn=$("#abplay"),pick=n=>{cur=n;$("#aba").setAttribute("aria-pressed",!n);$("#abb").setAttribute("aria-pressed",!!n);if(A){A.muted=!!n;B.muted=!n;if(!A.paused){const [on,off]=n?[B,A]:[A,B];if(Math.abs(on.currentTime-off.currentTime)>.03)on.currentTime=off.currentTime}}};
+btn.onclick=()=>{if(!A){A=new Audio("media/chorus-before.mp3");B=new Audio("media/chorus-after.mp3");A.onended=()=>{btn.textContent="Play the chorus"};pick(cur)}if(A.paused){B.currentTime=A.currentTime;Promise.all([A.play(),B.play()]).catch(()=>{});btn.textContent="Pause"}else{A.pause();B.pause();btn.textContent="Play the chorus"}};
+$("#aba").onclick=()=>pick(0);$("#abb").onclick=()=>pick(1)}
+// tabs
+const panes=$$(".pane"),tabs=$("#tabs");
+const show=(i,f)=>{panes.forEach((p,j)=>{p.hidden=i!==j;const b=tabs.children[j];b.setAttribute("aria-selected",i===j);b.tabIndex=i===j?0:-1;if(i===j&&f)b.focus()})};
+panes.forEach((p,i)=>{const b=el("button","",p.dataset.name);b.setAttribute("role","tab");b.id="tab-"+p.id;b.setAttribute("aria-controls",p.id);p.setAttribute("role","tabpanel");p.setAttribute("aria-labelledby",b.id);b.onclick=()=>show(i);b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();show((i+d+panes.length)%panes.length,1)}};tabs.append(b);
+const pre=p.querySelector("pre"),src=pre.textContent,c=el("button","copyb","Copy");c.onclick=()=>navigator.clipboard.writeText(src).then(()=>{c.textContent="Copied";setTimeout(()=>c.textContent="Copy",1500)},()=>{const s=getSelection();s.selectAllChildren(pre);c.textContent="Press Ctrl+C"});p.insertBefore(c,p.querySelector("p").nextSibling);
+if(p.dataset.lang!=="text"){const re=/("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`[^`]*`)|((?:^|(?<=\s))(?:#|--|\/\/) .*)|\b(\d+\.?\d*)\b|(?<![-\w])(import|from|for|in|def|return|const|await|async|new|if|throw|function|local|do|end|with|as|curl|GET|POST|run|uses|name)\b/gm;const out=document.createDocumentFragment();let k=0;for(const m of src.matchAll(re)){out.append(src.slice(k,m.index),el("span",m[1]?"s":m[2]?"c":m[3]?"n":"k",m[0]));k=m.index+m[0].length}out.append(src.slice(k));pre.replaceChildren(out)}});
+show(0);
+}</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+You can control REAPER through ReaClaw at https://localhost:9091.
+The certificate is self-signed and the bearer key is in $REACLAW_KEY.
+Read GET /agent/guide before you start.
+
+Add a synth track with a slow four-bar A minor pad. Render it to
+/tmp/pad.wav, then check it with /analysis/file. If it clips, fix the
+mix and render again. Tell me what you made and what you changed.
